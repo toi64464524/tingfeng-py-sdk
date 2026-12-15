@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tingfeng-merchant"
+readme = "README.md"
+description = "听风商户 OpenAPI 客户端与 Webhook 验签"
+version = "1.0.0"
+requires-python = ">=3.10"
+
+[tool.setuptools]
+py-modules = ["tingfeng"]
+
+[project.urls]
+Repository = "https://github.com/toi64464524/tingfeng-py-sdk"
