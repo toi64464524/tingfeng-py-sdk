@@ -45,6 +45,9 @@ def verify_webhook(key_id, secret, headers, body: bytes):
 
 
 class Client:
+    TRANSACTION_NORMAL = "normal"
+    TRANSACTION_INTERNAL = "internal"
+
     def __init__(self, base_url, key_id, secret):
         u = urlsplit(base_url)
         if not secret or not u.hostname or u.username is not None or u.path not in ("", "/") or u.query or u.fragment or not (

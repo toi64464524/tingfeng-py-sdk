@@ -16,7 +16,9 @@ if page["next_after_id"]:
     page = client.addresses(25, page["next_after_id"])
 
 basis = {"height": height}
-item = client.create_address({"address": address, "effective_basis": basis, "custom_reference": "客户-42"})["monitor"]
+item = client.create_address({"address": address, "effective_basis": basis, "custom_reference": "客户-42",
+    "rule_mode": "custom", "event_codes": ["ethereum.usdt.income"],
+    "event_options": {"transaction_types": [Client.TRANSACTION_NORMAL]}})["monitor"]
 key = item["id"]
 detail = client.address(key)["monitor"]
 paused = client.update_address(key, {"rule_version": detail["rule_version"], "own_state": "paused", "effective_basis": basis})["monitor"]
@@ -30,6 +32,7 @@ headers = json.loads(os.environ["TF_TEST_HEADERS"])
 body = os.environ["TF_TEST_BODY"].encode()
 from tingfeng import verify_webhook
 batch = verify_webhook(os.environ["TF_WEBHOOK_KEY_ID"], os.environ["TF_WEBHOOK_SECRET"], headers, body)
+assert [n["transaction_type"] for n in batch["notifications"]] == [Client.TRANSACTION_NORMAL, Client.TRANSACTION_INTERNAL]
 assert batch["request_id"] == "batch1"
 try:
     verify_webhook("hook_demo", os.environ["TF_WEBHOOK_SECRET"], headers, body+b" ")
