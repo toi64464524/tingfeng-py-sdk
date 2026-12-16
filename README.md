@@ -14,12 +14,6 @@ Python 3.10+，运行时仅使用标准库。建议在业务项目虚拟环境�
 python -m pip install "https://github.com/toi64464524/tingfeng-py-sdk/archive/33e61279feb1f948b9382f45677bc9a3e2b81144.zip"
 ```
 
-**从 GitHub 安装 v1.0.0**
-
-```bash
-python -m pip install "https://github.com/toi64464524/tingfeng-py-sdk/archive/refs/tags/v1.0.0.zip"
-```
-
 安装后用 `from tingfeng import Client` 导入。
 
 在商户中心创建并启用应用，选择链和监听事件，配置服务器出口 IP 白名单和 HTTPS 回调地址。每个应用属于一条链，同一个 EVM 地址在 ETH 与 BSC 上需要两套应用配置。
