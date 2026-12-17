@@ -18,10 +18,10 @@ if page["next_after_id"]:
 basis = {"height": height}
 item = client.create_address({"address": address, "effective_basis": basis, "custom_reference": "客户-42",
     "rule_mode": "custom", "event_codes": ["ethereum.usdt.income"],
-    "event_options": {"transaction_types": [Client.TRANSACTION_NORMAL]}})["monitor"]
+    "event_options": {Client.MIN_INCOME_USD: "0.10", "transaction_types": [Client.TRANSACTION_NORMAL]}})["monitor"]
 key = item["id"]
 detail = client.address(key)["monitor"]
-paused = client.update_address(key, {"rule_version": detail["rule_version"], "own_state": "paused", "effective_basis": basis})["monitor"]
+paused = client.update_address(key, {"rule_version": detail["rule_version"], "rule_mode":"inherit","expires_at":"2030-01-01T00:00:00.000Z","event_options":{Client.MIN_INCOME_USD:"0.25"}, "own_state": "paused", "effective_basis": basis})["monitor"]
 client.delete_address(key, {"rule_version": paused["rule_version"], "effective_basis": basis})
 try:
     client.address("missing")
@@ -32,6 +32,7 @@ headers = json.loads(os.environ["TF_TEST_HEADERS"])
 body = os.environ["TF_TEST_BODY"].encode()
 from tingfeng import verify_webhook
 batch = verify_webhook(os.environ["TF_WEBHOOK_KEY_ID"], os.environ["TF_WEBHOOK_SECRET"], headers, body)
+assert [n["event"][Client.AMOUNT_USD] for n in batch["notifications"]] == ["0.123456789123456789", None]
 assert [n["transaction_type"] for n in batch["notifications"]] == [Client.TRANSACTION_NORMAL, Client.TRANSACTION_INTERNAL]
 assert batch["request_id"] == "batch1"
 try:

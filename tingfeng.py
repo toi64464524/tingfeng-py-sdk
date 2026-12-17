@@ -45,6 +45,8 @@ def verify_webhook(key_id, secret, headers, body: bytes):
 
 
 class Client:
+    MIN_INCOME_USD = "min_income_usd"
+    AMOUNT_USD = "amount_usd"
     TRANSACTION_NORMAL = "normal"
     TRANSACTION_INTERNAL = "internal"
 
