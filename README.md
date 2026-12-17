@@ -11,7 +11,7 @@ Python 3.10+，运行时仅使用标准库。建议在业务项目虚拟环境�
 以下命令固定到支持仅传地址创建、省略规则版本和无正文删除的源码提交。旧版同名标签 `v1.0.0` 不包含本次更新。
 
 ```bash
-python -m pip install "https://github.com/toi64464524/tingfeng-py-sdk/archive/aa73e22ff99684773943407e44dfb60f1e8c2bb6.zip"
+python -m pip install "https://github.com/toi64464524/tingfeng-py-sdk/archive/95653df0c1dcefd0ac14e7b8376929906f4d3619.zip"
 ```
 
 安装后用 `from tingfeng import Client` 导入。
@@ -72,7 +72,7 @@ print(client.app()["app"]["id"])
 item = client.create_address(address)["monitor"]
 ```
 
-默认从当前链头开始，永不过期。`event_codes` 和 `event_options` 都可省略，默认跟随应用事件，金额不限，监听应用允许的所有交易类型。保存返回的监控编号。若要限制事件、交易类型或金额，可改传创建对象，见 [完整示例](API.md#只接收指定的收款)。
+默认从当前链头开始，永不过期。`event_codes`、`transaction_types` 和 `min_income_usd` 都是可选的顶层字段，默认跟随应用事件，金额不限，监听应用允许的所有交易类型。保存返回的监控编号。若要限制事件、交易类型或金额，可改传创建对象，见 [完整示例](API.md#只接收指定的收款)。
 
 `expires_at` 传未来的 Unix 秒级整数，如 `1893456000`。创建时不传、传 `null` 或空字符串均为永久。修改时省略保留原值，传空取消到期时间。
 
