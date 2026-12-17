@@ -8,10 +8,10 @@
 
 Python 3.10+，运行时仅使用标准库。建议在业务项目虚拟环境内安装。
 
-以下命令固定到支持仅传地址创建、自动读取规则版本的源码提交。旧版同名标签 `v1.0.0` 不包含本次更新。
+以下命令固定到支持仅传地址创建、省略规则版本和无正文删除的源码提交。旧版同名标签 `v1.0.0` 不包含本次更新。
 
 ```bash
-python -m pip install "https://github.com/toi64464524/tingfeng-py-sdk/archive/32428ccb7be947d7749c5a6dae372457c6123ba3.zip"
+python -m pip install "https://github.com/toi64464524/tingfeng-py-sdk/archive/aa73e22ff99684773943407e44dfb60f1e8c2bb6.zip"
 ```
 
 安装后用 `from tingfeng import Client` 导入。
@@ -62,7 +62,7 @@ print(client.app()["app"]["id"])
 `address` | `GET /api/v1/addresses/{id}` | 传 `monitor_` 业务编号，返回 `monitor`
 `create_address` | `POST /api/v1/addresses` | 传创建对象，201 返回 `monitor`
 `update_address` | `PATCH /api/v1/addresses/{id}` | 传编号及修改对象，返回新版本 `monitor`
-`delete_address` | `DELETE /api/v1/addresses/{id}` | 传编号及删除对象，返回 `monitor` 删除结果
+`delete_address` | `DELETE /api/v1/addresses/{id}` | 默认无正文，版本可选，返回 `monitor` 删除结果
 
 ## 4. 添加地址
 
@@ -84,7 +84,15 @@ item = client.create_address(address)["monitor"]
 client.update_address(item["id"], {"own_state":"paused"})
 ```
 
-`rule_version` 是地址设置的版本号，用于防止并发修改互相覆盖。修改、删除时未提供版本，SDK 会先查询详情。显式传版本不会额外查询。冲突返回 409，不会自动重试。删除后不能在同一应用重新添加相同地址。分页查询时将上一页的 `next_after_id` 原样传入下一次请求，为 null 时结束。
+`rule_version` 是地址设置的版本号，用于防止并发修改互相覆盖。修改和删除时版本均可省略，SDK 直接发送一次请求。服务端按当前版本写入，同一字段以后提交成功的值为准。如需防止覆盖，显式传入编辑前的版本。冲突返回 409，不会自动重试。删除后不能在同一应用重新添加相同地址。分页查询时将上一页的 `next_after_id` 原样传入下一次请求，为 null 时结束。
+
+### 删除地址（不可恢复）
+
+确认不再使用该地址后，传入监控业务编号。默认请求正文为零字节。
+
+```python
+client.delete_address(monitor_id)
+```
 
 ## 5. 接收 Webhook
 
