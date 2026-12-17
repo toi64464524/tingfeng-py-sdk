@@ -15,6 +15,26 @@ page = client.addresses(25)
 if page["next_after_id"]:
     page = client.addresses(25, page["next_after_id"])
 
+result = client.batch_create_addresses([
+    {"address": "0x1111111111111111111111111111111111111111"},
+    {"address": "0x2222222222222222222222222222222222222222", "min_income_usd": "5"}
+])
+assert result["results"][1]["status"] == 201
+result = client.batch_update_addresses([
+    {"id": "monitor_A", "own_state": "paused"},
+    {"id": "monitor_B", "own_state": "active", "min_income_usd": "1"}
+])
+assert result["results"][1]["status"] == 200
+result = client.batch_delete_addresses([
+    {"id": "monitor_A"},
+    {"id": "monitor_B"}
+])
+assert result["results"][1]["status"] == 404
+result = client.batch_query_addresses([
+    {"id": "monitor_A"},
+    {"id": "monitor_B"}
+])
+assert result["results"][1]["status"] == 200
 batch = client.batch_addresses("query", [{"id":"monitor_A"}, {"id":"monitor_B"}])
 assert batch["results"][1]["status"] == 404
 client.create_address(address)

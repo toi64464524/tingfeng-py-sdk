@@ -95,6 +95,18 @@ class Client:
     def address(self, monitor_id):
         return self._request("GET", "addresses/" + _id(monitor_id))
 
+    def batch_create_addresses(self, items):
+        return self.batch_addresses("create", items)
+
+    def batch_update_addresses(self, items):
+        return self.batch_addresses("update", items)
+
+    def batch_delete_addresses(self, items):
+        return self.batch_addresses("delete", items)
+
+    def batch_query_addresses(self, items):
+        return self.batch_addresses("query", items)
+
     def batch_addresses(self, action, items):
         return self._request("POST", "addresses/batch", {"action": action, "items": items})
 
