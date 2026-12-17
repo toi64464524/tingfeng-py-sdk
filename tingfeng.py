@@ -95,6 +95,9 @@ class Client:
     def address(self, monitor_id):
         return self._request("GET", "addresses/" + _id(monitor_id))
 
+    def batch_addresses(self, action, items):
+        return self._request("POST", "addresses/batch", {"action": action, "items": items})
+
     def create_address(self, data):
         if isinstance(data, str):
             data = {"address": data}

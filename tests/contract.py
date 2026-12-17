@@ -15,6 +15,8 @@ page = client.addresses(25)
 if page["next_after_id"]:
     page = client.addresses(25, page["next_after_id"])
 
+batch = client.batch_addresses("query", [{"id":"monitor_A"}, {"id":"monitor_B"}])
+assert batch["results"][1]["status"] == 404
 client.create_address(address)
 client.update_address("monitor_X", {"expires_at":1893456000,"min_income_usd":"1","transaction_types":["normal"]})
 client.delete_address("monitor_X")
