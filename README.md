@@ -9,7 +9,7 @@
 Python 3.10+，运行时仅使用标准库。建议在业务项目虚拟环境内安装。
 
 ```bash
-python -m pip install "https://github.com/toi64464524/tingfeng-py-sdk/archive/95653df0c1dcefd0ac14e7b8376929906f4d3619.zip"
+python -m pip install "https://github.com/toi64464524/tingfeng-py-sdk/archive/28b1304f34393d2d25c805d865b0e5682a1088fa.zip"
 ```
 
 安装后用 `from tingfeng import Client` 导入。
@@ -61,6 +61,19 @@ print(client.app()["app"]["id"])
 `create_address` | `POST /api/v1/addresses` | 传创建对象，201 返回 `monitor`
 `update_address` | `PATCH /api/v1/addresses/{id}` | 传编号及修改对象，返回新版本 `monitor`
 `delete_address` | `DELETE /api/v1/addresses/{id}` | 默认无正文，版本可选，返回 `monitor` 删除结果
+`batch_addresses` | `POST /api/v1/addresses/batch` | 每批 1–50 项，按原顺序返回 `results`
+
+### 批量操作
+
+每批使用同一种操作。添加用 `create`，查询用 `query`，修改、暂停和恢复用 `update`，删除用 `delete`。以下示例仅查询，请替换成已保存的监控编号。
+
+```python
+result = client.batch_addresses("query", [{"id": "monitor_A"}, {"id": "monitor_B"}])
+for row in result["results"]:
+    print(row["index"], row["status"])
+```
+
+HTTP 200 也可能有失败项。按 `index`（从 0 开始）对应输入，检查每项 `status`，只重试需要处理的失败项。[查看全部批量示例](API.md#批量操作) · [查看各事件的完整回调 JSON](API.md#5-六链完整事件码)
 
 ## 4. 添加地址
 
@@ -130,4 +143,4 @@ batch = verify_webhook(os.environ["TF_WEBHOOK_KEY_ID"], os.environ["TF_WEBHOOK_S
 python tests/mock.py python tests/contract.py
 ```
 
-看到 `PASS` 即通过。覆盖七个接口、第二页游标、404、随机 nonce、原始正文签名、Webhook 正常及篡改验证。更多事件对象和签名样例见 [接口手册](API.md)。
+看到 `PASS` 即通过。覆盖八个接口、第二页游标、404、随机 nonce、原始正文签名、Webhook 正常及篡改验证。更多事件对象和签名样例见 [接口手册](API.md)。
