@@ -95,11 +95,20 @@ class Client:
     def address(self, monitor_id):
         return self._request("GET", "addresses/" + _id(monitor_id))
 
+    def _versioned(self, monitor_id, data):
+        if "rule_version" in data:
+            return data
+        return {**data, "rule_version": self.address(monitor_id)["monitor"]["rule_version"]}
+
     def create_address(self, data):
+        if isinstance(data, str):
+            data = {"address": data}
         return self._request("POST", "addresses", data)
 
     def update_address(self, monitor_id, data):
-        return self._request("PATCH", "addresses/" + _id(monitor_id), data)
+        return self._request("PATCH", "addresses/" + _id(monitor_id), self._versioned(monitor_id, data))
 
-    def delete_address(self, monitor_id, data):
-        return self._request("DELETE", "addresses/" + _id(monitor_id), data)
+    def delete_address(self, monitor_id, data=None):
+        if data is None:
+            data = {}
+        return self._request("DELETE", "addresses/" + _id(monitor_id), self._versioned(monitor_id, data))
