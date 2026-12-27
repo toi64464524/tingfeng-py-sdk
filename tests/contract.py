@@ -56,8 +56,13 @@ headers = json.loads(os.environ["TF_TEST_HEADERS"])
 body = os.environ["TF_TEST_BODY"].encode()
 from tingfeng import verify_webhook
 batch = verify_webhook(os.environ["TF_WEBHOOK_KEY_ID"], os.environ["TF_WEBHOOK_SECRET"], headers, body)
-assert [n["event"][Client.AMOUNT_USD] for n in batch["notifications"]] == ["0.123456789123456789", None]
-assert [n["transaction_type"] for n in batch["notifications"]] == [Client.TRANSACTION_NORMAL, Client.TRANSACTION_INTERNAL]
+assert [n["event"][Client.AMOUNT_USD] for n in batch["notifications"][:2]] == ["0.123456789123456789", None]
+assert [n["transaction_type"] for n in batch["notifications"][:2]] == [Client.TRANSACTION_NORMAL, Client.TRANSACTION_INTERNAL]
+sender, subject = batch["notifications"][2:]
+assert sender["event_code"] == subject["event_code"] == Client.TRON_ACCOUNT_ACTIVATE
+assert sender["match_role"] == Client.MATCH_ROLE_SENDER and subject["match_role"] == Client.MATCH_ROLE_SUBJECT
+assert sender["event"]["event_data"][Client.ACTIVATION_FEE_SUN] == "1000000"
+assert Client.ACTIVATION_FEE_SUN not in subject["event"]["event_data"]
 assert batch["request_id"] == "batch1"
 try:
     verify_webhook("hook_demo", os.environ["TF_WEBHOOK_SECRET"], headers, body+b" ")

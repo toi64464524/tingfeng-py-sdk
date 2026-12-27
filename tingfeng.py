@@ -48,6 +48,10 @@ class Client:
     MIN_INCOME_USD = "min_income_usd"
     MIN_EXPENSE_USD = "min_expense_usd"
     AMOUNT_USD = "amount_usd"
+    TRON_ACCOUNT_ACTIVATE = "tron.account.activate"
+    MATCH_ROLE_SENDER = "sender"
+    MATCH_ROLE_SUBJECT = "subject"
+    ACTIVATION_FEE_SUN = "activation_fee_sun"
     TRANSACTION_NORMAL = "normal"
     TRANSACTION_INTERNAL = "internal"
 
