@@ -9,7 +9,7 @@
 Python 3.10+，运行时仅使用标准库。建议在业务项目虚拟环境内安装。
 
 ```bash
-python -m pip install "https://github.com/toi64464524/tingfeng-py-sdk/archive/28b1304f34393d2d25c805d865b0e5682a1088fa.zip"
+python -m pip install "https://github.com/toi64464524/tingfeng-py-sdk/archive/76dad78d2db82c58491b5e6e5694bf8898af5a1b.zip"
 ```
 
 安装后用 `from tingfeng import Client` 导入。
@@ -231,6 +231,31 @@ batch = verify_webhook(os.environ["TF_WEBHOOK_KEY_ID"], os.environ["TF_WEBHOOK_S
 1. 核对 `batch.app_id` 与本地应用一致。批次的 `request_id` 用于跟踪一次投递。
 2. 遍历 `notifications`，按应用和 `notification_id` 建唯一约束。写入通知与业务变更应使用同一事务，重复事件跳过。同笔交易可能同时有转入和转出，不能只用交易哈希去重。
 3. 批次全部可靠落库或写入持久队列后返回 HTTP 204。暂时无法保存时返回 5xx。SDK 不保存 nonce 或业务去重记录。
+
+### TRON 账户激活
+
+已有订阅自动覆盖两个方向，不用新增事件码。只关心新账户时，筛选 `match_role == "subject"`。验签并核对应用后，按 `app_id` 和 `notification_id` 去重。两个地址都受监控时，同一激活事件可匹配两条通知，可能分批送达。
+
+| `match_role` | 含义 | 激活费用 |
+|---|---|---|
+| `sender` | 发起激活，匹配付款地址 | 读取 `event.event_data.activation_fee_sun`，单位 SUN，十进制字符串。字段缺失表示无法确认金额 |
+| `subject` | 被激活，匹配新账户 | 不返回激活费 |
+
+[查看完整双向 Webhook 与 2.1 TRX 支出拆分](webhooks/tron.md#tron-account-activate)。以下示例接在上方验签成功之后。
+
+```python
+from tingfeng import Client
+
+for item in batch["notifications"]:
+    if item["event_code"] != Client.TRON_ACCOUNT_ACTIVATE:
+        continue
+    role = item["match_role"]
+    if role == Client.MATCH_ROLE_SENDER:
+        fee = item["event"]["event_data"].get(Client.ACTIVATION_FEE_SUN)
+        print("发起激活", "费用未知" if fee is None else fee + " SUN")
+    elif role == Client.MATCH_ROLE_SUBJECT:
+        print("被激活")
+```
 
 ## 6. 排错
 
