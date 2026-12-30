@@ -9,7 +9,7 @@
 Python 3.10+，运行时仅使用标准库。建议在业务项目虚拟环境内安装。
 
 ```bash
-python -m pip install "https://github.com/toi64464524/tingfeng-py-sdk/archive/76dad78d2db82c58491b5e6e5694bf8898af5a1b.zip"
+python -m pip install "https://github.com/toi64464524/tingfeng-py-sdk/archive/d7ee9a9a3567b9121998d6915ac7fc6d88faf35b.zip"
 ```
 
 安装后用 `from tingfeng import Client` 导入。
@@ -231,6 +231,29 @@ batch = verify_webhook(os.environ["TF_WEBHOOK_KEY_ID"], os.environ["TF_WEBHOOK_S
 1. 核对 `batch.app_id` 与本地应用一致。批次的 `request_id` 用于跟踪一次投递。
 2. 遍历 `notifications`，按应用和 `notification_id` 建唯一约束。写入通知与业务变更应使用同一事务，重复事件跳过。同笔交易可能同时有转入和转出，不能只用交易哈希去重。
 3. 批次全部可靠落库或写入持久队列后返回 HTTP 204。暂时无法保存时返回 5xx。SDK 不保存 nonce 或业务去重记录。
+
+### TRON 提取本金和领取奖励
+
+两种操作共用 `tron.staking.withdraw`。验签通过后逐条读取 `event.event_data.withdraw_type`，按 `notification_id` 去重。
+
+| 类型 | 含义 | 回调中的原始金额 | 折算为 TRX |
+|---|---|---|---|
+| `principal` | 提取已到期的解质押本金 | `"2000000000000"` SUN | 2,000,000 |
+| `reward` | 领取投票奖励 | `"26954855371"` SUN | 26,954.855371 |
+
+旧版的本金回调可能没有类型。请参考[合约对照表和两份完整回调](webhooks/tron.md#tron-staking-withdraw)核对 `contract_type`。以下示例保留原始金额，缺失或未知的类型单独输出。
+
+```python
+from tingfeng import Client
+
+labels = {Client.WITHDRAW_PRINCIPAL: "提取本金", Client.WITHDRAW_REWARD: "领取奖励"}
+for item in batch["notifications"]:
+    if item["event_code"] != Client.TRON_STAKING_WITHDRAW:
+        continue
+    event = item["event"]
+    kind = (event.get("event_data") or {}).get(Client.WITHDRAW_TYPE)
+    print(labels.get(kind, "未知提取类型"), event["amount_units"], "SUN")
+```
 
 ### TRON 账户激活
 
