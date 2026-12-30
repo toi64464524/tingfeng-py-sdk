@@ -52,6 +52,10 @@ class Client:
     MATCH_ROLE_SENDER = "sender"
     MATCH_ROLE_SUBJECT = "subject"
     ACTIVATION_FEE_SUN = "activation_fee_sun"
+    TRON_STAKING_WITHDRAW = "tron.staking.withdraw"
+    WITHDRAW_TYPE = "withdraw_type"
+    WITHDRAW_PRINCIPAL = "principal"
+    WITHDRAW_REWARD = "reward"
     TRANSACTION_NORMAL = "normal"
     TRANSACTION_INTERNAL = "internal"
 
