@@ -56,6 +56,11 @@ class Client:
     WITHDRAW_TYPE = "withdraw_type"
     WITHDRAW_PRINCIPAL = "principal"
     WITHDRAW_REWARD = "reward"
+    APPROVAL_ACTION = "action"
+    APPROVAL_APPROVE = "approve"
+    APPROVAL_REVOKE = "revoke"
+    MATCH_ROLE_OWNER = "owner"
+    MATCH_ROLE_SPENDER = "spender"
     TRANSACTION_NORMAL = "normal"
     TRANSACTION_INTERNAL = "internal"
 

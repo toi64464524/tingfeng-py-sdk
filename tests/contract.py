@@ -58,7 +58,10 @@ from tingfeng import verify_webhook
 batch = verify_webhook(os.environ["TF_WEBHOOK_KEY_ID"], os.environ["TF_WEBHOOK_SECRET"], headers, body)
 assert [n["event"][Client.AMOUNT_USD] for n in batch["notifications"][:2]] == ["0.123456789123456789", None]
 assert [n["transaction_type"] for n in batch["notifications"][:2]] == [Client.TRANSACTION_NORMAL, Client.TRANSACTION_INTERNAL]
-sender, subject, principal, reward = batch["notifications"][2:]
+sender, subject, principal, reward = batch["notifications"][2:6]
+for i, item in enumerate(batch["notifications"][6:]):
+    assert item["match_role"] == (Client.MATCH_ROLE_OWNER if i < 2 else Client.MATCH_ROLE_SPENDER)
+    assert item["event"]["event_data"][Client.APPROVAL_ACTION] == (Client.APPROVAL_REVOKE if i % 2 else Client.APPROVAL_APPROVE)
 assert principal["event_code"] == reward["event_code"] == Client.TRON_STAKING_WITHDRAW
 assert principal["event"]["event_data"][Client.WITHDRAW_TYPE] == Client.WITHDRAW_PRINCIPAL
 assert reward["event"]["event_data"][Client.WITHDRAW_TYPE] == Client.WITHDRAW_REWARD
