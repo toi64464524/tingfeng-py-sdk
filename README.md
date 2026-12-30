@@ -9,7 +9,7 @@
 Python 3.10+，运行时仅使用标准库。建议在业务项目虚拟环境内安装。
 
 ```bash
-python -m pip install "https://github.com/toi64464524/tingfeng-py-sdk/archive/d7ee9a9a3567b9121998d6915ac7fc6d88faf35b.zip"
+python -m pip install "https://github.com/toi64464524/tingfeng-py-sdk/archive/67c91f801ddeffaf19d52304f8af37db8a18c1a2.zip"
 ```
 
 安装后用 `from tingfeng import Client` 导入。
@@ -231,6 +231,28 @@ batch = verify_webhook(os.environ["TF_WEBHOOK_KEY_ID"], os.environ["TF_WEBHOOK_S
 1. 核对 `batch.app_id` 与本地应用一致。批次的 `request_id` 用于跟踪一次投递。
 2. 遍历 `notifications`，按应用和 `notification_id` 建唯一约束。写入通知与业务变更应使用同一事务，重复事件跳过。同笔交易可能同时有转入和转出，不能只用交易哈希去重。
 3. 批次全部可靠落库或写入持久队列后返回 HTTP 204。暂时无法保存时返回 5xx。SDK 不保存 nonce 或业务去重记录。
+
+### 代币授权与撤销
+
+ETH、BSC 的 USDT/USDC 及 TRON 的 USDT 沿用原有事件码。验签后逐条读取 `match_role` 和 `event.event_data.action`。持有人收到 `approval`，被授权方收到 `approval_received`。两者都可能表示撤销。
+
+例如 `approve(0)` 匹配成功时返回 `revoke`。代扣 `transferFrom` 附带的额度更新即使归零也不会单独触发授权通知。旧回调缺少动作时保留为未知。
+
+[判定规则及完整回调](API.md#approval-rules) · [ETH](webhooks/ethereum.md#ethereum-usdt-approval) · [BSC](webhooks/bsc.md#bsc-usdt-approval) · [TRON](webhooks/tron.md#tron-usdt-approval)
+
+```python
+import re
+
+for item in batch["notifications"]:
+    if not re.fullmatch(r"(ethereum|bsc|tron)\.usd[tc]\.approval(_received)?", item.get("event_code", "")):
+        continue
+    action = item["event"]["event_data"].get(Client.APPROVAL_ACTION)
+    owner = item["match_role"] == Client.MATCH_ROLE_OWNER
+    print({
+        Client.APPROVAL_APPROVE: "发起授权" if owner else "接受授权",
+        Client.APPROVAL_REVOKE: "撤销授权" if owner else "授权被撤销",
+    }.get(action, "未知授权动作"))
+```
 
 ### TRON 提取本金和领取奖励
 
